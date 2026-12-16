@@ -1,13 +1,32 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 
 export const UNIVERSE_SIZE = 512
 export const UNIVERSES = [1, 2, 3, 4]
 
-let nextId = 1
+const STORAGE_KEY = 'dmx-patch-fixtures-v1'
 
-function createFixture(name, type, channels, universe, address) {
-  return { id: nextId++, name, type, channels, universe, address }
+function demoFixtures() {
+  return [
+    { id: 1, name: 'Spot 1', type: 'Otočná hlava spot', channels: 16, universe: 1, address: 1 },
+    { id: 2, name: 'Spot 2', type: 'Otočná hlava spot', channels: 16, universe: 1, address: 17 },
+    { id: 3, name: 'Wash 1', type: 'Otočná hlava wash', channels: 14, universe: 1, address: 101 },
+    { id: 4, name: 'Wash 2', type: 'Otočná hlava wash', channels: 14, universe: 1, address: 110 },
+    { id: 5, name: 'PAR 1', type: 'LED PAR', channels: 7, universe: 2, address: 1 },
+    { id: 6, name: 'PAR 2', type: 'LED PAR', channels: 7, universe: 2, address: 8 },
+    { id: 7, name: 'Strobo', type: 'Stroboskop', channels: 2, universe: 2, address: 50 },
+  ]
+}
+
+function loadFixtures() {
+  try {
+    const text = localStorage.getItem(STORAGE_KEY)
+    if (!text) return demoFixtures()
+    const data = JSON.parse(text)
+    return Array.isArray(data) ? data : demoFixtures()
+  } catch {
+    return demoFixtures()
+  }
 }
 
 export function lastChannel(fixture) {
@@ -19,16 +38,7 @@ export function rangesOverlap(a, b) {
 }
 
 export const useFixturesStore = defineStore('fixtures', () => {
-  const fixtures = ref([
-    createFixture('Spot 1', 'Otočná hlava spot', 16, 1, 1),
-    createFixture('Spot 2', 'Otočná hlava spot', 16, 1, 17),
-    createFixture('Wash 1', 'Otočná hlava wash', 14, 1, 101),
-    createFixture('Wash 2', 'Otočná hlava wash', 14, 1, 110),
-    createFixture('PAR 1', 'LED PAR', 7, 2, 1),
-    createFixture('PAR 2', 'LED PAR', 7, 2, 8),
-    createFixture('Strobo', 'Stroboskop', 2, 2, 50),
-  ])
-
+  const fixtures = ref(loadFixtures())
   const selectedUniverse = ref(1)
 
   const fixtureCount = computed(() => fixtures.value.length)
@@ -77,6 +87,10 @@ export const useFixturesStore = defineStore('fixtures', () => {
     }),
   )
 
+  const usedUniverses = computed(
+    () => universeSummary.value.filter((row) => row.fixtures > 0).length,
+  )
+
   const selectedFixtures = computed(() =>
     fixtures.value
       .filter((fixture) => fixture.universe === selectedUniverse.value)
@@ -87,10 +101,16 @@ export const useFixturesStore = defineStore('fixtures', () => {
     conflicts.value.filter((item) => item.universe === selectedUniverse.value),
   )
 
+  const selectedChannels = computed(() =>
+    selectedFixtures.value.reduce((sum, fixture) => sum + fixture.channels, 0),
+  )
+
+  function nextId() {
+    return fixtures.value.reduce((max, fixture) => Math.max(max, fixture.id), 0) + 1
+  }
+
   function addFixture(data) {
-    fixtures.value.push(
-      createFixture(data.name, data.type, data.channels, data.universe, data.address),
-    )
+    fixtures.value.push({ id: nextId(), ...data })
   }
 
   function updateFixture(id, data) {
@@ -102,6 +122,21 @@ export const useFixturesStore = defineStore('fixtures', () => {
     fixtures.value = fixtures.value.filter((fixture) => fixture.id !== id)
   }
 
+  function resetDemo() {
+    fixtures.value = demoFixtures()
+    selectedUniverse.value = 1
+  }
+
+  watch(
+    fixtures,
+    (value) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+      } catch {}
+    },
+    { deep: true },
+  )
+
   return {
     fixtures,
     selectedUniverse,
@@ -110,10 +145,13 @@ export const useFixturesStore = defineStore('fixtures', () => {
     conflicts,
     conflictIds,
     universeSummary,
+    usedUniverses,
     selectedFixtures,
     selectedConflicts,
+    selectedChannels,
     addFixture,
     updateFixture,
     removeFixture,
+    resetDemo,
   }
 })
