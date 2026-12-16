@@ -1,12 +1,19 @@
 <script setup>
-import { useFixturesStore } from '../stores/fixtures'
+import { useFixturesStore, UNIVERSE_SIZE } from '../stores/fixtures'
+import AlertBox from '../components/AlertBox.vue'
 import PageCard from '../components/PageCard.vue'
+import StatusBadge from '../components/StatusBadge.vue'
 
 const store = useFixturesStore()
 </script>
 
 <template>
   <h1>Prehľad</h1>
+
+  <AlertBox v-if="store.conflicts.length === 0">Patch je v poriadku, žiadne kolízie adries.</AlertBox>
+  <AlertBox v-else type="warn">
+    Počet kolízií adries: {{ store.conflicts.length }}. Skontroluj stránku DMX patch.
+  </AlertBox>
 
   <PageCard title="Spolu">
     <p>Počet svetiel: <strong>{{ store.fixtureCount }}</strong></p>
@@ -21,6 +28,7 @@ const store = useFixturesStore()
           <th>Svetlá</th>
           <th>Obsadené kanály</th>
           <th>Voľné kanály</th>
+          <th>Stav</th>
         </tr>
       </thead>
       <tbody>
@@ -28,7 +36,8 @@ const store = useFixturesStore()
           <td>{{ row.universe }}</td>
           <td>{{ row.fixtures }}</td>
           <td>{{ row.channels }}</td>
-          <td>{{ row.free }}</td>
+          <td>{{ UNIVERSE_SIZE - row.channels }}</td>
+          <td><StatusBadge :ok="row.conflicts === 0" /></td>
         </tr>
       </tbody>
     </table>
