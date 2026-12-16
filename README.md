@@ -6,6 +6,8 @@ Aplikácia z toho vypočíta rozsah adries, ktorý svetlo zaberá.
 
 **Stav: rozpracované.**
 
+**Živá verzia:** https://tomasnukf.github.io/dmx-patch/
+
 ## Technológie
 
 - Vue.js 3 (Composition API, `<script setup>`)
@@ -45,3 +47,8 @@ npm run dev
 
 - uloženie dát do prehliadača
 - mapa 512 kanálov univerza
+
+## Nasadenie na GitHub Pages
+
+Súbor `.github/workflows/deploy.yml` po každom pushi do vetvy `main` zostaví
+aplikáciu a nasadí ju na GitHub Pages (Settings > Pages > Source: GitHub Actions).
