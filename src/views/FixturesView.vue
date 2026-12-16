@@ -26,17 +26,21 @@ function remove(id) {
 </script>
 
 <template>
-  <h1>Svetlá</h1>
+  <header class="page-head">
+    <h1>Svetlá</h1>
+    <p>Pridaj svetlo, nastav mu univerzum a štartovaciu adresu.</p>
+  </header>
 
   <PageCard :title="editedFixture ? `Úprava: ${editedFixture.name}` : 'Nové svetlo'">
     <FixtureForm :fixture="editedFixture" @save="save" @cancel="editedFixture = null" />
   </PageCard>
 
   <AlertBox v-if="store.conflicts.length > 0" type="warn">
-    Počet kolízií adries: {{ store.conflicts.length }}. Podrobnosti sú na stránke DMX patch.
+    Počet kolízií adries: {{ store.conflicts.length }}. Podrobnosti sú na stránke
+    <RouterLink :to="{ name: 'patch' }">DMX patch</RouterLink>.
   </AlertBox>
 
-  <PageCard title="Zoznam svetiel">
+  <PageCard title="Zoznam svetiel" :hint="`Spolu: ${store.fixtureCount}`">
     <FixtureTable
       :fixtures="store.fixtures"
       :conflict-ids="store.conflictIds"
