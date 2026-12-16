@@ -1,12 +1,14 @@
 <script setup>
 import { lastChannel } from '../stores/fixtures'
+import StatusBadge from './StatusBadge.vue'
 
 defineProps({
   fixtures: { type: Array, required: true },
-  removable: { type: Boolean, default: false },
+  conflictIds: { type: Array, default: () => [] },
+  editable: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['remove'])
+const emit = defineEmits(['edit', 'remove'])
 </script>
 
 <template>
@@ -20,7 +22,8 @@ const emit = defineEmits(['remove'])
         <th>Adresa</th>
         <th>Kanály</th>
         <th>Rozsah</th>
-        <th v-if="removable"></th>
+        <th>Stav</th>
+        <th v-if="editable"></th>
       </tr>
     </thead>
     <tbody>
@@ -31,7 +34,9 @@ const emit = defineEmits(['remove'])
         <td>{{ fixture.address }}</td>
         <td>{{ fixture.channels }}</td>
         <td>{{ fixture.address }} – {{ lastChannel(fixture) }}</td>
-        <td v-if="removable" class="actions">
+        <td><StatusBadge :ok="!conflictIds.includes(fixture.id)" /></td>
+        <td v-if="editable" class="actions">
+          <button type="button" @click="emit('edit', fixture)">Upraviť</button>
           <button type="button" @click="emit('remove', fixture.id)">Odstrániť</button>
         </td>
       </tr>
@@ -60,6 +65,11 @@ th {
 
 .actions {
   text-align: right;
+  white-space: nowrap;
+}
+
+.actions button + button {
+  margin-left: 6px;
 }
 
 .empty {

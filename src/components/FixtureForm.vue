@@ -1,12 +1,31 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { UNIVERSE_SIZE } from '../stores/fixtures'
 import UniverseSelect from './UniverseSelect.vue'
 
-const emit = defineEmits(['add'])
+const props = defineProps({
+  fixture: { type: Object, default: null },
+})
+
+const emit = defineEmits(['save', 'cancel'])
 
 const form = reactive({ name: '', type: '', channels: 1, universe: 1, address: 1 })
 const error = ref('')
+
+function fill(fixture) {
+  if (fixture) {
+    form.name = fixture.name
+    form.type = fixture.type
+    form.channels = fixture.channels
+    form.universe = fixture.universe
+    form.address = fixture.address
+  } else {
+    form.name = ''
+  }
+  error.value = ''
+}
+
+watch(() => props.fixture, fill)
 
 function submit() {
   const name = form.name.trim()
@@ -30,11 +49,13 @@ function submit() {
     return
   }
 
-  emit('add', { name, type: form.type.trim(), channels, universe: form.universe, address })
+  emit('save', { name, type: form.type.trim(), channels, universe: form.universe, address })
 
-  error.value = ''
-  form.name = ''
-  form.address = address + channels
+  if (!props.fixture) {
+    error.value = ''
+    form.name = ''
+    form.address = Math.min(address + channels, UNIVERSE_SIZE)
+  }
 }
 </script>
 
@@ -60,7 +81,12 @@ function submit() {
       </label>
     </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <button type="submit" class="primary">Pridať svetlo</button>
+    <div class="buttons">
+      <button type="submit" class="primary">
+        {{ fixture ? 'Uložiť zmeny' : 'Pridať svetlo' }}
+      </button>
+      <button v-if="fixture" type="button" @click="emit('cancel')">Zrušiť</button>
+    </div>
   </form>
 </template>
 
@@ -75,5 +101,10 @@ function submit() {
 .error {
   color: var(--danger);
   margin-bottom: 12px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
 }
 </style>
