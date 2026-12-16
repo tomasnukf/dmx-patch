@@ -21,6 +21,7 @@ function fill(fixture) {
     form.address = fixture.address
   } else {
     form.name = ''
+    form.type = ''
   }
   error.value = ''
 }
@@ -94,13 +95,13 @@ function submit() {
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 14px;
+  margin-bottom: 14px;
 }
 
 .error {
   color: var(--danger);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .buttons {

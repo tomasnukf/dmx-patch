@@ -10,20 +10,35 @@ defineProps({
 
 <template>
   <div class="alert" :class="type" role="status">
-    <slot />
+    <span class="dot" aria-hidden="true"></span>
+    <div><slot /></div>
   </div>
 </template>
 
 <style scoped>
 .alert {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: 4px;
-  padding: 10px 12px;
-  background: #fff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: var(--panel-2);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
 }
 
 .alert.warn {
-  border-left-color: var(--danger);
+  border-color: var(--danger);
+}
+
+.alert.warn .dot {
+  background: var(--danger);
 }
 </style>

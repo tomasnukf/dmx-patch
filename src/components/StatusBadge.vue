@@ -11,16 +11,18 @@ defineProps({
 <style scoped>
 .badge {
   display: inline-block;
-  padding: 1px 8px;
+  min-width: 62px;
+  text-align: center;
+  padding: 2px 10px;
   border-radius: 999px;
-  border: 1px solid var(--accent);
+  background: var(--accent-soft);
   color: var(--accent);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
 }
 
 .badge.bad {
-  border-color: var(--danger);
+  background: var(--danger-soft);
   color: var(--danger);
 }
 </style>
