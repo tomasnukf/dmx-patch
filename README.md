@@ -24,21 +24,24 @@ npm run dev
 
 | Adresa     | Stránka   | Čo robí                                   |
 | ---------- | --------- | ----------------------------------------- |
-| `/#/`      | Prehľad   | počty svetiel a kanálov podľa univerza    |
-| `/#/svetla`| Svetlá    | zoznam svetiel, pridanie a odstránenie    |
-| `/#/patch` | DMX patch | svetlá vybraného univerza podľa adresy    |
+| `/#/`      | Prehľad   | počty svetiel, kanálov a kolízií          |
+| `/#/svetla`| Svetlá    | zoznam svetiel, pridanie, úprava          |
+| `/#/patch` | DMX patch | svetlá univerza a kontrola prekrytia      |
 
 ## Hotové
 
 - zoznam svetiel v Pinia store
-- pridanie a odstránenie svetla
+- pridanie, úprava a odstránenie svetla
 - výpočet rozsahu adries
 - filtrovanie podľa univerza
+- kontrola prekrytia adries v jednom univerze
+- upozornenia a stavové štítky
+
+## Znovupoužiteľné komponenty
+
+`PageCard`, `AlertBox`, `StatusBadge`, `FixtureTable`, `FixtureForm`, `UniverseSelect`
 
 ## Treba dokončiť
 
-- úprava existujúceho svetla
-- kontrola prekrytia adries v jednom univerze
-- upozornenia a stavové štítky
 - uloženie dát do prehliadača
 - mapa 512 kanálov univerza
